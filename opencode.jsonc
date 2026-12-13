@@ -1,0 +1,30 @@
+// OpenCode config for the local Qwen4 llama.cpp container
+// Global:  ~/.config/opencode/opencode.jsonc   (all projects)
+// Project: ./opencode.jsonc in the repo root   (this project only)
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  // Default model: "<provider-id>/<model-id>"
+  "model": "llamacpp/qwen4",
+
+  "providers": {
+    "llamacpp": {
+      "name": "llama.cpp (local Qwen4)",
+      "package": "@opencode/ai/providers/openai-compatible",
+      "settings": {
+        // Same endpoint Alpaca uses; the container listens on localhost only
+        "baseURL": "http://127.0.0.1:8080/v1",
+        // llama-server doesn't check the key, but a value must be present
+        "apiKey": "local",
+      },
+      "models": {
+        // Must match --alias in docker-compose.yml
+        "qwen4": {
+          "name": "Qwen4 35B-A3B (CPU)",
+          // context = CTX in .env; output = max tokens per reply
+          "limit": { "context": 400000, "output": 8192 },
+        },
+      },
+    },
+  },
+}

@@ -1,0 +1,80 @@
+services:
+  qwen4:
+    build:
+      context: .
+      args:
+        MODEL_QUANT: "${QWEN_QUANT:-UD-IQ4_XS}"   # baked into the image at build time
+        LLAMA_CPP_REF: master   # pin a commit hash here once you have a working build
+        GGML_NATIVE: "ON"       # "OFF" if the image must run on other machines
+        GGML_BLAS: "${GGML_BLAS:-OFF}"  # "ON" to try OpenBLAS (benchmark first)
+    image: qwen4-llamacpp-cpu:${QWEN_QUANT:-UD-IQ4_XS}
+    container_name: qwen4
+    restart: unless-stopped
+
+    # 32 GB machine: cap the container so the desktop (and Alpaca) stays responsive.
+    # Page cache from the mmapped model counts here too but is reclaimable.
+    mem_limit: 26g
+
+    # Only reachable from this machine. Use "8080:8080" to expose it on your LAN.
+    ports:
+      - "127.0.0.1:8080:8080"
+
+    # No /models volume: the model lives inside the image.
+    # (Mounting something on /models would hide it.)
+
+    command:
+      - --host
+      - "0.0.0.0"
+      - --port
+      - "8080"
+      - --alias
+      - qwen4
+      # Model chat template -> proper tool calling for coding agents (Qwen Code, Cline, Continue)
+      - --jinja
+      # Qwen4 engram: keep on CPU, read lazily from disk
+      - --load-mode
+      - mmap
+      - --lazy-mode
+      - "on"
+      - -ot
+      - per_layer_token_embd=CPU
+      # CPU / context
+      - -t
+      - "${THREADS:-8}"          # generation threads = PHYSICAL cores
+      - -tb
+      - "${THREADS_BATCH:-8}"    # prompt-reading threads = try all logical threads
+      - -c
+      - "${CTX:-400000}"
+
+      # --- Speed-ups ---
+      # Flash attention + 8-bit KV cache: less memory traffic per token, half the KV RAM
+      - -fa
+      - "on"
+      - -ctk
+      - q8_0
+      - -ctv
+      - q8_0
+      # Reuse already-processed prompt chunks (big win for coding agents that resend context)
+      - --cache-reuse
+      - "256"
+      # Multi-token prediction (draft head is inside the GGUF). Benchmark: remove if slower on your CPU.
+      - --spec-type
+      - draft-mtp
+      - --spec-draft-n-max
+      - "2"
+
+      # Sampling: NON-thinking mode (much faster first answer)
+      - --reasoning
+      - "off"
+      - --temp
+      - "0.7"
+      - --top-p
+      - "0.8"
+      - --top-k
+      - "20"
+      - --min-p
+      - "0.0"
+      - --presence-penalty
+      - "1.5"
+      # For thinking mode (better on hard problems, slower), replace the block above with:
+      #   --temp 1.0 --top-p 0.95 --top-k 20 --min-p 0.0
