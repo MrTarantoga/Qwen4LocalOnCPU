@@ -321,7 +321,7 @@ Contributions welcome! Please:
 For issues related to:
 - **This setup**: Open an issue in this repository
 - **llama.cpp**: See [llama.cpp discussions](https://github.com/ggml-org/llama.cpp/discussions)
-- **Qwen4 model**: See [QwenLM documentation](https://github.com/QwenLM)
+- **Qwen4 model**: See [QwenLM documentation](https://github.com/QwenLM/Qwen4)
 
 ---
 
