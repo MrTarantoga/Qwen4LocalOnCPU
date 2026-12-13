@@ -1,0 +1,12 @@
+{
+  "name": "opencode-code-docs-review",
+  "version": "1.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./index.ts"
+  },
+  "files": ["index.ts", "skill.md", "scripts", "references"],
+  "dependencies": {
+    "@opencode/plugin": "latest"
+  }
+}
