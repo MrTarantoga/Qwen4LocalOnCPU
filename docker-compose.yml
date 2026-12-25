@@ -63,10 +63,6 @@ services:
       - --spec-draft-n-max
       - "2"
 
-      # System prompt for coding-agent use
-      - --system-prompt
-      - You are a senior software engineer working locally. Return working code first, followed by brief notes on trade-offs or edge cases. Match the existing language, style, and dependencies in the prompt. Do not invent APIs or packages. If requirements are unclear, state assumptions and ask before making broad changes.
-
       # Sampling: NON-thinking mode (much faster first answer)
       - --reasoning
       - "off"
